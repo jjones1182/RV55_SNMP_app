@@ -1,0 +1,6865 @@
+SIERRA-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+    OBJECT-TYPE, NOTIFICATION-TYPE, MODULE-IDENTITY, IpAddress,
+    Integer32, Opaque, enterprises, Counter32, Unsigned32, Counter64
+        FROM SNMPv2-SMI
+
+    TEXTUAL-CONVENTION, DisplayString, TruthValue
+        FROM SNMPv2-TC;
+
+sierrawireless MODULE-IDENTITY
+    LAST-UPDATED "202501060000Z"
+    ORGANIZATION "Sierra Wireless a company of Semtech"
+    CONTACT-INFO "https://www.sierrawireless.com/support/"
+    DESCRIPTION "Sierra Wireless Inc"
+    REVISION "202501060000Z"
+
+    DESCRIPTION
+        "This file defines the private Sierra MIB extensions.
+        This MIB is meant to be used with ALEOS version 4.18.0"
+
+    ::= { enterprises 20542 }
+
+sharks OBJECT IDENTIFIER ::= { sierrawireless  9}
+
+-- MIB versions
+
+mibversion1 OBJECT IDENTIFIER ::= { sharks  1}
+
+--  GUI Tabs for Sharks
+
+statustab OBJECT IDENTIFIER ::= { mibversion1  1}
+cellulartab OBJECT IDENTIFIER ::= { mibversion1  2}
+lantab OBJECT IDENTIFIER ::= { mibversion1  3}
+vpntab OBJECT IDENTIFIER ::= { mibversion1 4}
+securitytab OBJECT IDENTIFIER ::= { mibversion1  5}
+servicestab OBJECT IDENTIFIER ::= { mibversion1  6}
+gpstab OBJECT IDENTIFIER ::= { mibversion1  7}
+eventsreportingtab OBJECT IDENTIFIER ::= { mibversion1  8}
+serialtab OBJECT IDENTIFIER ::= { mibversion1  9}
+iotab OBJECT IDENTIFIER ::= { mibversion1  10}
+admintab OBJECT IDENTIFIER ::= { mibversion1  11}
+snmpconfig OBJECT IDENTIFIER ::= { mibversion1  12}
+wifitab OBJECT IDENTIFIER ::= { mibversion1  13}
+
+--  status elements
+
+home   OBJECT IDENTIFIER ::= { statustab  1}
+cellular OBJECT IDENTIFIER ::= { statustab  2}
+lan  	OBJECT IDENTIFIER ::= { statustab  3}
+vpn     OBJECT IDENTIFIER ::= { statustab  4}
+security     OBJECT IDENTIFIER ::= { statustab  5}
+services     OBJECT IDENTIFIER ::= { statustab  6}
+gps     OBJECT IDENTIFIER ::= { statustab  7}
+serial     OBJECT IDENTIFIER ::= { statustab  8}
+about     OBJECT IDENTIFIER ::= { statustab  9}
+
+-- io elements
+currentstate OBJECT IDENTIFIER ::= { iotab  1}
+configuration OBJECT IDENTIFIER ::= { iotab  2}
+
+-- wifi elements
+wifigeneral    OBJECT IDENTIFIER ::= { wifitab 1}
+wifiap         OBJECT IDENTIFIER ::= { wifitab 2}
+wificlient     OBJECT IDENTIFIER ::= { wifitab 3}
+wifib          OBJECT IDENTIFIER ::= { wifitab 4}
+
+
+--  status screen elements
+--  home general
+
+networkState OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Current state of the WAN network connection
+• Network Ready—Connected to a mobile broadband network and ready to transfer data
+• Connected - No Service
+• Network Link Down—The network link is not available
+• Not Connected
+"
+    ::= { home 259 }
+
+wanIpV4Address OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Active IPv4 address of gateway"
+    ::= { home 301 }
+
+wanIpV6Address OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Active IPv4 address of gateway"
+    ::= { home 12011 }
+
+wanIpV4Interface OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Interface providing IPv4 connectivity
+0: None
+1: Cellular
+2: Wi-Fi
+3: Ethernet
+4: Ethernet (Auto DHCP)
+"
+    ::= { home 10438 }
+
+wanIpV6Interface OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Interface providing IPv6 connectivity
+0: None
+1: Cellular
+2: Wi-Fi
+3: Ethernet
+"
+    ::= { home 10439 }
+
+deviceName OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "By default, the name is the serial number of the router. If you have configured a device name in
+    the IP Manager a section of the Services > Dynamic DNS tab, that name appears in this field."
+    ::= { home 1154 }
+
+uptime OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Time since last reboot"
+    ::= { home 272}
+
+--  home advanced
+DNS1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Primary DNS - IP address of cellular or ethernet network"
+    ::= { home 1082 }
+
+DNS2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Secondary DNS - IP address of cellular or ethernet network"
+    ::= { home 1083 }
+
+-- obsolete from home - keeping in home section because of historical MIB data
+
+phoneNumber OBJECT-TYPE
+    SYNTAX DisplayString (SIZE (10))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Phone Number"
+	::= { home 17 }
+
+rssi OBJECT-TYPE
+    SYNTAX INTEGER(-125..-50)
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Received Signal Strength Indicator"
+    ::= { home 261 }
+
+gprsnetworkOperator OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Which network the SIM card is associated with"
+    ::= { home 770 }
+
+cdmanetworkOperator OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { home 644 }
+
+gprsECIO OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Signal Quality (ECI0)"
+    ::= { home 772 }
+
+cdmaECIO OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { home 643 }
+
+powerIn OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Power Input Voltage"
+    ::= { home 266 }
+
+boardTemperature OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Board Temperature"
+    ::= { home 267 }
+
+radioTechnology OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Type of service being used by the router (e.g. LTE, HSPA+, UMTS, HSPA, or GPRS)
+If you are connected to a network other than that of your Mobile Network Operator, the network
+service type indicates that you are roaming (and additional charges may apply)."
+    ::= { home 264}
+
+aleosSWVer OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Deprecated"
+    ::= { home 4 }
+
+netChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "The current active channel number for the mobile network connection"
+    ::= { home 260 }
+
+cellularBytesSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of bytes sent on cellular uplink since system startup"
+    ::= { home 283 }
+
+cellularBytesRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of bytes received on cellular uplink since system startup"
+    ::= { home 284 }
+
+-- end of obsolete from home
+-- end of home
+
+-- cellular general
+
+phoneNumber OBJECT-TYPE
+    SYNTAX DisplayString (SIZE (10))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Phone Number"
+    ::= { cellular 17 }
+
+cellWanIP OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Cellular IP address"
+    ::= { cellular 303 }
+
+cellularState OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"
+Cellular connection state
+• 0: Not Connected
+• 1: Connected
+• 2: No Service
+"
+    ::= { cellular 10415 }
+
+gprsnetworkOperator OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Which network the SIM card is associated with"
+    ::= { cellular 770 }
+
+rssi OBJECT-TYPE
+    SYNTAX INTEGER(-125..-50)
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Received Signal Strength Indicator"
+    ::= { cellular 261 }
+
+rsrp OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "LTE Signal Strength Indicator"
+    ::= { cellular 10210 }
+
+rsrq OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "LTE Signal quality Indicator"
+    ::= { cellular 10209 }
+
+sinr OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "LTE Signal Interference"
+    ::= { cellular 10211 }
+
+gprsECIO OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Signal Quality (ECI0)"
+    ::= { cellular 772 }
+
+electronicID OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "ESN/EID/IMEI"
+    ::= { cellular 10 }
+
+iccid OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "SIM ID / ICCID"
+    ::= { cellular 771 }
+
+imsi OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "International Mobile Subscriber Identity number"
+    ::= { cellular 785 }
+
+apn OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"
+Current APN in use by the network connection
+• (Configured) is a default APN based on the SIM card in use.
+• (User Entered) is a custom APN entered manually into the configuration.
+"
+    ::= { cellular 11202 }
+
+activeSIM OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Slot number of the SIM currently used for data connectivity"
+    ::= { cellular 10704 }
+
+radioTechnology OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Type of service being used by the router (e.g. LTE, HSPA+, UMTS, HSPA, or GPRS)
+If you are connected to a network other than that of your Mobile Network Operator, the network
+service type indicates that you are roaming (and additional charges may apply)."
+    ::= { cellular 264}
+
+cellBand OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Band setting reported by the radio module"
+    ::= { cellular 2056 }
+
+baseClassVal OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Current cellular band being used as a value(121, etc.)"
+    ::= { cellular 651 }
+
+baseClassStr OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Current cellular band being used as a string(LTE BAND 2, etc.)"
+    ::= { cellular 671 }
+
+-- Cellular statisitics
+cellularBytesSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of bytes sent on cellular uplink since system startup"
+    ::= { cellular 283 }
+
+cellularBytesRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of bytes received on cellular uplink since system startup"
+    ::= { cellular 284 }
+
+cellularPersistBytesSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { cellular 10283 }
+
+cellularPersistBytesRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { cellular 10284 }
+
+cellularPacketsSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of packets sent to the network since system startup or reboot"
+    ::= { cellular 281 }
+
+cellularPacketsRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of packets received to the network since system startup or reboot"
+    ::= { cellular 282 }
+
+-- Cellular Monitor
+
+cellKeepAliveIpAddress OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "The configured IP address used for testing cellular interface connectivity end to end"
+    ::= { cellular 45100 }
+
+cellKeepAlivePingTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "The configured amount of time between tests of the cellular connection"
+    ::= { cellular 45106 }
+
+wanUseTime OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Length of time Cellular WAN has been in use"
+    ::= { cellular 5046 }
+
+
+-- Cellular advanced
+cellid OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Unique number that identifies each base transceiver station (BTS) or sector of a BTS within an LAC"
+    ::= { cellular 773 }
+
+lac OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Location Area Code or Tracking Area Code (LTE)"
+    ::= { cellular 774 }
+
+rscp OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Received Signal Code Power"
+    ::= { cellular 10249 }
+
+netChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "The current active channel number for the mobile network connection"
+    ::= { cellular 260 }
+
+
+-- obsolete from cellular
+-- Not displayed in UI - Probably not relevant anymore as CDMA parameter - Leaving here for consistency
+
+errorRate OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { cellular 263 }
+
+prlVersion OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { cellular 642 }
+
+prlUpdateStatus OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { cellular 646 }
+
+sid OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { cellular 648 }
+
+nid OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { cellular 649 }
+
+pnOffset OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Obsolete"
+    ::= { cellular 650 }
+
+-- keeping in home section because of historical MIB data
+dnsServer1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Primary DNS - IP address of cellular or ethernet network"
+    ::= { cellular 1082 }
+
+dnsServer2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Secondary DNS - IP address of cellular or ethernet network"
+    ::= { cellular 1083 }
+
+--  LAN status elements
+
+usbMode OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Which USB port mode is set (USBnet, USB serial, or Disabled) "
+    ::= { lan 1130 }
+
+
+vrrpEnabled OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "VRRP status"
+    ::= { lan 9001 }
+
+lanpacketsSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of IP packets sent to the host interface (ethernet or serial PPP/SLIP) since system startup"
+    ::= { lan 279 }
+
+lanpacketsRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of IP packets received from the host interface (ethernet or serial PPP/SLIP) since system startup"
+    ::= { lan 280 }
+
+wifiBridgeEnabled OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Wi-Fi and Ethernet traffic share the same network/subnet"
+    ::= { lan 10401 }
+
+wifiChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Deprecated value for WiFi channel"
+    ::= { lan 4508 }
+
+clientMAC1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12235 }
+
+clientMAC2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12236 }
+
+clientMAC3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12237 }
+
+clientMAC4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12238 }
+
+clientMAC5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12239 }
+
+clientMAC6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12240 }
+
+clientMAC7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12241 }
+
+clientMAC8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12242 }
+
+clientMAC9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12243 }
+
+clientMAC10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12244 }
+
+clientMAC11 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12245 }
+
+clientMAC12 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12246 }
+
+clientMAC13 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12247 }
+
+clientMAC14 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12248 }
+
+clientMAC15 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12249 }
+
+clientMAC16 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12250 }
+
+clientMAC17 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12251 }
+
+clientMAC18 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12252 }
+
+clientMAC19 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12253 }
+
+clientMAC20 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12254 }
+
+clientMAC21 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12255 }
+
+clientMAC22 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12256 }
+
+clientMAC23 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12257 }
+
+clientMAC24 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12258 }
+
+clientMAC25 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12259 }
+
+clientMAC26 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12260 }
+
+clientMAC27 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12261 }
+
+clientMAC28 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12262 }
+
+clientMAC29 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12263 }
+
+clientMAC30 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12264 }
+
+clientMAC31 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12265 }
+
+clientMAC32 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12266 }
+
+clientMAC33 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12267 }
+
+clientMAC34 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12268 }
+
+clientMAC35 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12269 }
+
+clientMAC36 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12270 }
+
+clientMAC37 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12271 }
+
+clientMAC38 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12272 }
+
+clientMAC39 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12273 }
+
+clientMAC40 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12274 }
+
+clientMAC41 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12275 }
+
+clientMAC42 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12276 }
+
+clientMAC43 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12277 }
+
+clientMAC44 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12278 }
+
+clientMAC45 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12279 }
+
+clientMAC46 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12280 }
+
+clientMAC47 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12281 }
+
+clientMAC48 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12282 }
+
+clientMAC49 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12283 }
+
+clientMAC50 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12284 }
+
+clientMAC51 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12285 }
+
+clientMAC52 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12286 }
+
+clientMAC53 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12287 }
+
+clientMAC54 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12288 }
+
+clientMAC55 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12289 }
+
+clientMAC56 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12290 }
+
+clientMAC57 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12291 }
+
+clientMAC58 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12292 }
+
+clientMAC59 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12293 }
+
+clientMAC60 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12294 }
+
+clientMAC61 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12295 }
+
+clientMAC62 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12296 }
+
+clientMAC63 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12297 }
+
+clientMAC64 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12298 }
+
+clientMAC65 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12299 }
+
+clientMAC66 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12300 }
+
+clientMAC67 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12301 }
+
+clientMAC68 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12302 }
+
+clientMAC69 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12303 }
+
+clientMAC70 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12304 }
+
+clientMAC71 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12305 }
+
+clientMAC72 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12306 }
+
+clientMAC73 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12307 }
+
+clientMAC74 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12308 }
+
+clientMAC75 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12309 }
+
+clientMAC76 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12310 }
+
+clientMAC77 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12311 }
+
+clientMAC78 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12312 }
+
+clientMAC79 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12313 }
+
+clientMAC80 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12314 }
+
+clientMAC81 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12315 }
+
+clientMAC82 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12316 }
+
+clientMAC83 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12317 }
+
+clientMAC84 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12318 }
+
+clientMAC85 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12319 }
+
+clientMAC86 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12320 }
+
+clientMAC87 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12321 }
+
+clientMAC88 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12322 }
+
+clientMAC89 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12323 }
+
+clientMAC90 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12324 }
+
+clientMAC91 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12325 }
+
+clientMAC92 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12326 }
+
+clientMAC93 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12327 }
+
+clientMAC94 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12328 }
+
+clientMAC95 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12329 }
+
+clientMAC96 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12330 }
+
+clientMAC97 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12331 }
+
+clientMAC98 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12332 }
+
+clientMAC99 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12333 }
+
+clientMAC100 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12334 }
+
+clientMAC101 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12335 }
+
+clientMAC102 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12336 }
+
+clientMAC103 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12337 }
+
+clientMAC104 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12338 }
+
+clientMAC105 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12339 }
+
+clientMAC106 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12340 }
+
+clientMAC107 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12341 }
+
+clientMAC108 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12342 }
+
+clientMAC109 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12343 }
+
+clientMAC110 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12344 }
+
+clientMAC111 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12345 }
+
+clientMAC112 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12346 }
+
+clientMAC113 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12347 }
+
+clientMAC114 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12348 }
+
+clientMAC115 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12349 }
+
+clientMAC116 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12350 }
+
+clientMAC117 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12351 }
+
+clientMAC118 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12352 }
+
+clientMAC119 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12353 }
+
+clientMAC120 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12354 }
+
+clientMAC121 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12355 }
+
+clientMAC122 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12356 }
+
+clientMAC123 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12357 }
+
+clientMAC124 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12358 }
+
+clientMAC125 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12359 }
+
+clientMAC126 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12360 }
+
+clientMAC127 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12361 }
+
+clientMAC128 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12362 }
+
+clientMAC129 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12363 }
+
+clientMAC130 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12364 }
+
+clientMAC131 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12365 }
+
+clientMAC132 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12366 }
+
+clientMAC133 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12367 }
+
+clientMAC134 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC Address of devices on the LAN"
+    ::= { lan 12368 }
+
+--  VPN status elements
+
+
+incomingOOB OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Whether Incoming Out of Band traffic is allowed or blocked"
+    ::= { vpn 3177 }
+
+outgoingOOB OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Whether outgoing ALEOS Out of Band traffic is allowed or blocked"
+    ::= { vpn 3178 }
+
+outgoingHostOOB OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Whether Outgoing Host Out of Band traffic is allowed or blocked"
+    ::= { vpn 3179 }
+
+
+vpn1Status OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of each VPN connection:
+• Disabled — VPN is disabled (default)
+• Not Connected — The VPN failed to connect. This could be because of a mismatch in the configuration between the client and the server, no data connection on the router, etc.
+• Connected — The VPN is connected and ready to transmit traffic.
+• Configuration Error"
+    ::= { vpn 3176 }
+
+vpn2Status OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of each VPN connection:
+• Disabled — VPN is disabled (default)
+• Not Connected — The VPN failed to connect. This could be because of a mismatch in the configuration between the client and the server, no data connection on the router, etc.
+• Connected — The VPN is connected and ready to transmit traffic.
+• Configuration Error"
+    ::= { vpn 3205 }
+
+vpn3Status OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of each VPN connection:
+• Disabled — VPN is disabled (default)
+• Not Connected — The VPN failed to connect. This could be because of a mismatch in the configuration between the client and the server, no data connection on the router, etc.
+• Connected — The VPN is connected and ready to transmit traffic.
+• Configuration Error"
+    ::= { vpn 3231 }
+
+vpn4Status OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of each VPN connection:
+• Disabled — VPN is disabled (default)
+• Not Connected — The VPN failed to connect. This could be because of a mismatch in the configuration between the client and the server, no data connection on the router, etc.
+• Connected — The VPN is connected and ready to transmit traffic.
+• Configuration Error"
+    ::= { vpn 3257 }
+
+vpn5Status OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of each VPN connection:
+• Disabled — VPN is disabled (default)
+• Not Connected — The VPN failed to connect. This could be because of a mismatch in the configuration between the client and the server, no data connection on the router, etc.
+• Connected — The VPN is connected and ready to transmit traffic.
+• Configuration Error"
+    ::= { vpn 3283 }
+
+--  Security status elements
+
+dmz OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Setting for the DMZ Host (Automatic, Manual, or Disabled). DMZ defines a single LAN connected device where all unsolicited data should be routed."
+    ::= { security 5113 }
+
+portForwarding OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Status of port forwarding (Enabled or Disabled)"
+    ::= { security 5112 }
+
+portFilteringIn OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Status of inbound port filtering (Allowed Ports, Blocked Ports, or Disabled)"
+    ::= { security 3505 }
+
+portFilteringOut OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Status of outbound port filtering (Allowed Ports, Blocked Ports, or Disabled)"
+    ::= { security 3506 }
+
+trustedHosts OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of the Trusted Hosts (Friends) list (Disabled or Enabled)
+When this option is enabled, the AirLink router only accepts connections from trusted remote IP addresses."
+    ::= { security 1062 }
+
+macFiltering OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Status of MAC filtering (Enabled or Disabled)"
+    ::= { security 3509 }
+
+ipRejectCount OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of IP addresses that have been rejected"
+    ::= { security 386 }
+
+--  Services status elements
+
+aceNet OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Status of the connection to the AirLink Management Service"
+    ::= { services 5026 }
+
+dynamicDnsService OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Service in use for Dynamic DNS translation"
+    ::= { services 5011 }
+
+fullDomainName OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "If the Dynamic DNS Service is configured to use a 3rd party host, the domain name configured is displayed. If the Dynamic DNS Service is configured to use IP Managera, this field does not display"
+    ::= { services 5007 }
+
+--  GPS status elements
+gpsFix OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Status of the Location fix
+• No Location Fix
+• Location Fix Acquired
+• Differential Location Fix  Acquired
+• Dead Reckoning Fix Acquired"
+    ::= { gps 900 }
+
+satelliteCount OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of satellites the Location receiver detects"
+    ::= { gps 901 }
+
+latitude OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Latitude of the Location receiver"
+    ::= { gps 902 }
+
+longitude OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Longitude of the Location receiver"
+    ::= { gps 903 }
+
+heading OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Direction in which the AirLink router is moving. No configuration is needed for Heading or Speed; these are calculated automatically."
+    ::= { gps 904 }
+
+speed OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Speed (in kilometers per hour) derived from location service"
+    ::= { gps 905 }
+
+engineHours OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"Time the engine has been running. Depending on your configuration, this is based on:
+• Voltage on the Power Pin from the vehicle battery (Engine Hours On Voltage Level)
+• Voltage on the Ignition Sense Pin (Engine Hours Ignition Enable)"
+    ::= { gps 906 }
+
+--  Serial status elements
+
+serialPortMode OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { serial 1043 }
+
+tcpAutoAnswer OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"
+This parameter determines how the AirLink router responds to an incoming TCP connection
+request. The AirLink router remains in AT Command mode until a connection request is received.
+DTR must be asserted (S211=1 or &D0) and the router must be set for a successful TCP
+connection. The AirLink router sends a “RING” string to the host. A “CONNECT” sent to the host
+indicates acknowledgment of the connection request and the TCP session is established.
+• Disabled (default)
+• Enabled
+"
+    ::= { serial 1048 }
+
+udpAutoAnswer OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+"
+How UDP auto answer mode is configured
+• Disabled (default)
+• Enabled
+"
+    ::= { serial 1054 }
+
+serialBytesSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of bytes sent over serial port to host"
+    ::= { serial 273 }
+
+serialBytesRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Number of bytes received over serial port from host"
+    ::= { serial 274 }
+
+--  About status elements
+
+deviceModel OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Model of the router (e.g, RV55)"
+    ::= { about 7 }
+
+
+radioModelType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Model number of the internal radio module (e.g. WP7601, MC7354)"
+    ::= { about 9 }
+
+radioFirmwareVersion OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Firmware version in the radio module"
+    ::= { about 8 }
+
+deviceID OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Serial number used by ALEOS to identify itself for various management applications"
+    ::= { about 25 }
+
+macAddress OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MAC address of the main Ethernet port"
+    ::= { about 66 }
+
+aleosSWVersion OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "ALEOS full firmware version"
+    ::= { about 4 }
+
+deviceHwConfiguration OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "String defining device hardware configuration (programmed when manufactured)"
+    ::= { about 5 }
+
+msciVersion OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "MSCI version of the ALEOS internal configuration database"
+    ::= { about 3 }
+
+-- Wifi tab elements
+
+wifiNetType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4506 }
+
+wifiChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4508 }
+
+wifiAntennas OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+MP Only:
+1 x 1—Connect the Wi-Fi antenna to Wi-Fi connector 1.
+2 x 2—Connect Wi-Fi antennas to Wi-Fi connectors 1 and 2.
+3 x 3—Connect Wi-Fi antennas to all 3 Wi-Fi connectors. (default)
+"
+    ::= { wifigeneral 4529 }
+
+wifiChannelBandwidth OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field only appears when the gateway is operating in Access Point Mode.
+Contains the current bandwidth (MHz) of the channel used by the Access Point.
+"
+    ::= { wifigeneral 4530 }
+
+wifiBelowPrim OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4531 }
+
+wifiBWPrimSecTuple OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select from the list of Wi-Fi channel/frequency/width in the 5 GHz band.
+
+The available 5 GHz channels are Ch 36, Ch 40, Ch 44, Ch 48, Ch 149, Ch 153, Ch 157, Ch 161, Ch
+165.
+"
+    ::= { wifigeneral 4532 }
+
+wifiBgnChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select from the list of Wi-Fi channel/frequency.
+
+The available 2.4 GHz channels are 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11.
+"
+    ::= { wifigeneral 4533 }
+
+wifiShutdownReq OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4564 }
+
+wifiClientState OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4565 }
+
+wifiDhcpClientState OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4566 }
+
+wifiEncryptionType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Wi-Fi security authentication type
+Possible states are:
+• WPA-PSK
+• WPA-PSK-SHA256
+• SAE
+• WPA-EAP
+• WPA-EAP-SHA256
+"
+    ::= { wifigeneral 4568 }
+
+wifiRemoteAPNetworkType OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The current access mode for the client/remote AP (b/g/n or n/ac)
+"
+    ::= { wifigeneral 4569 }
+
+wifiAPUP OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4570 }
+
+wifiLocalAPChannelBandwidth OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4571 }
+
+wifiLocalAPBelowPrim OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4572 }
+
+wifiLocalAPNetworkType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The access point mode configures operation for either n/ac or b/g/n.
+Options are:
+• Enable b/g/n (default) (for 2.4 GHz band)
+• Enable n/ac (for 5 GHz band)
+"
+    ::= { wifigeneral 4573 }
+
+wifiClientUP OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 4574 }
+
+wifiAPMfpRequired OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Enable 802.11w operation. The 802.11w standard uses Security Association Query Requests to
+ensure that clients are legitimate.
+Options are:
+• Disabled (default)
+• Optional
+• Required
+When Optional is selected, devices that support 802.11w will be protected, while other devices
+will still connect to the router.
+Select Required to force 802.11w operation. The router will reject unsupported clients and
+access points.
+"
+    ::= { wifigeneral 4575 }
+
+xCardState OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 10407 }
+
+xCardType OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 10408 }
+
+wifiCountry OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+To ensure that the router conforms to any national restrictions regarding allowable Wi-Fi
+channels, select the country in which the router will be operating. (Default is United States.)
+"
+    ::= { wifigeneral 10410 }
+
+wifiRegion OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 10411 }
+
+wifiIMSICountry OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 10412 }
+
+xCardString OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifigeneral 10413 }
+
+wifiTXPowerHighRes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Allows you to restrict transmit power to the Wi-Fi antenna(s). Possible range is:
+• 1–30 (dBm) (default is 30)
+"
+    ::= { wifigeneral 10414 }
+
+wifiMode OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Allows you to choose the Wi-Fi mode of operation. The options are:
+
+MP:
+• Disable (default)
+• Access Point (LAN)
+• Client (WAN)
+• Both (AP + Client)
+
+RV:
+• Wi-Fi Disable—Both Wi-Fi radios are disabled
+• Wi-Fi A Access Point—Wi-Fi A radio is configured as an access point, and
+Wi-Fi B is disabled
+• Wi-Fi A Client—Wi-Fi A radio is configured as a client, and Wi-Fi B is
+disabled
+• Wi-Fi B Access Point—Wi-Fi B radio is configured as an access point, and
+Wi-Fi A is disabled
+• Wi-Fi B Client—Wi-Fi B radio is configured as a client, and Wi-Fi A is
+disabled
+• Wi-Fi A Access Point --- Wi-Fi B Access Point—Wi-Fi A and Wi-Fi B
+radios are configured as access points
+• Wi-Fi A Client --- Wi-Fi B Access Point—Wi-Fi A radio is configured as a
+client, and Wi-Fi B is configured as an access point
+• Wi-Fi A Access Point --- Wi-Fi B Client—Wi-Fi A radio is configured as an
+access point, and Wi-Fi B is configured as a client
+
+LX:
+• Disable (default)
+• Access Point (LAN)
+• Client (WAN)
+"
+    ::= { wifigeneral 10451 }
+
+DHCPSvrEnable OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—Client IP addresses and DHCP leases are managed by the AirLink router
+• Relay—Client DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 2722 }
+
+wifiRemoteAPChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field only appears when the Wi-Fi mode selected is Client (WAN) or Both (AP+Client).
+The current channel or the last channel used.
+"
+    ::= { wifiap 4560 }
+
+wifiLocalAPChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Channel being used by the Access Point
+"
+    ::= { wifiap 4561 }
+
+wifiRemoteAPTXPktCount OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field appears in Client (WAN) or Both (AP+Client) mode.
+Wi-Fi WAN packets transmitted
+"
+    ::= { wifiap 4562 }
+
+wifiRemoteAPRXPktCount OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field appears in Client (WAN) or Both (AP+Client) mode.
+Wi-Fi WAN packets received
+"
+    ::= { wifiap 4563 }
+
+wifiSSID1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+You can set the SSID or it can be automatically generated (default). The SSID (Service Set
+Identifier) default value is the same as the serial number which appears on the label on the
+bottom of the MP70. You can only configure one SSID.
+The maximum length for the SSID is 32 characters. It can include:
+• Upper and lower case letters
+• Numbers
+• Spaces
+• Special characters: ‘ - = [ ] \ ; ’ , . / ~ ! @ # $ % ^ & * ( ) _ + { } | : ”< > ?
+Special characters used must also be supported by connected devices.
+The SSID is case-sensitive.
+"
+    ::= { wifiap 4631 }
+
+wifiSSID2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+You can set the SSID or it can be automatically generated (default). The SSID (Service Set
+Identifier) default value is the same as the serial number which appears on the label on the
+bottom of the MP70. You can only configure one SSID.
+The maximum length for the SSID is 32 characters. It can include:
+• Upper and lower case letters
+• Numbers
+• Spaces
+• Special characters: ‘ - = [ ] \ ; ’ , . / ~ ! @ # $ % ^ & * ( ) _ + { } | : ”< > ?
+Special characters used must also be supported by connected devices.
+The SSID is case-sensitive.
+"
+    ::= { wifiap 4632 }
+
+wifiSSID3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+You can set the SSID or it can be automatically generated (default). The SSID (Service Set
+Identifier) default value is the same as the serial number which appears on the label on the
+bottom of the MP70. You can only configure one SSID.
+The maximum length for the SSID is 32 characters. It can include:
+• Upper and lower case letters
+• Numbers
+• Spaces
+• Special characters: ‘ - = [ ] \ ; ’ , . / ~ ! @ # $ % ^ & * ( ) _ + { } | : ”< > ?
+Special characters used must also be supported by connected devices.
+The SSID is case-sensitive.
+"
+    ::= { wifiap 4633 }
+
+wifiSSID4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+You can set the SSID or it can be automatically generated (default). The SSID (Service Set
+Identifier) default value is the same as the serial number which appears on the label on the
+bottom of the MP70. You can only configure one SSID.
+The maximum length for the SSID is 32 characters. It can include:
+• Upper and lower case letters
+• Numbers
+• Spaces
+• Special characters: ‘ - = [ ] \ ; ’ , . / ~ ! @ # $ % ^ & * ( ) _ + { } | : ”< > ?
+Special characters used must also be supported by connected devices.
+The SSID is case-sensitive.
+"
+    ::= { wifiap 4634 }
+
+wifiAPSSIDHide1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Choose whether or not to broadcast the SSID
+Options are:
+• Enable (default)—SSID is broadcast
+• Disable—SSID is hidden (not broadcast)
+"
+    ::= { wifiap 4635 }
+
+wifiAPSSIDHide2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Choose whether or not to broadcast the SSID
+Options are:
+• Enable (default)—SSID is broadcast
+• Disable—SSID is hidden (not broadcast)
+"
+    ::= { wifiap 4636 }
+
+wifiAPSSIDHide3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Choose whether or not to broadcast the SSID
+Options are:
+• Enable (default)—SSID is broadcast
+• Disable—SSID is hidden (not broadcast)
+"
+    ::= { wifiap 4637 }
+
+wifiAPSSIDHide4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Choose whether or not to broadcast the SSID
+Options are:
+• Enable (default)—SSID is broadcast
+• Disable—SSID is hidden (not broadcast)
+"
+    ::= { wifiap 4638 }
+
+netWifiHostIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Displays the AP’s IP address. Default: 192.168.17.31
+"
+    ::= { wifiap 4639 }
+
+netWifiHostIP2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Displays the AP’s IP address. Default: 192.168.17.31
+"
+    ::= { wifiap 4640 }
+
+netWifiHostIP3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Displays the AP’s IP address. Default: 192.168.17.31
+"
+    ::= { wifiap 4641 }
+
+netWifiHostIP4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Displays the AP’s IP address. Default: 192.168.17.31
+"
+    ::= { wifiap 4642 }
+
+netWifiStartIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Ethernet DHCP pool starting IP address
+Default is 192.168.13.100.
+"
+    ::= { wifiap 4643 }
+
+netWifiStartIP2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Ethernet DHCP pool starting IP address
+Default is 192.168.13.100.
+"
+    ::= { wifiap 4644 }
+
+netWifiStartIP3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Ethernet DHCP pool starting IP address
+Default is 192.168.13.100.
+"
+    ::= { wifiap 4645 }
+
+netWifiStartIP4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Ethernet DHCP pool starting IP address
+Default is 192.168.13.100.
+"
+    ::= { wifiap 4646 }
+
+netWifiEndIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The ending IP address for the Ethernet interface DHCP pool
+Default is 192.168.13.150.
+"
+    ::= { wifiap 4647 }
+
+netWifiEndIP2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The ending IP address for the Ethernet interface DHCP pool
+Default is 192.168.13.150.
+"
+    ::= { wifiap 4648 }
+
+netWifiEndIP3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The ending IP address for the Ethernet interface DHCP pool
+Default is 192.168.13.150.
+"
+    ::= { wifiap 4649 }
+
+netWifiEndIP4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The ending IP address for the Ethernet interface DHCP pool
+Default is 192.168.13.150.
+"
+    ::= { wifiap 4650 }
+
+netWifiNetmask1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The Netmask given to any Ethernet DHCP client
+Default is 255.255.255.0.
+"
+    ::= { wifiap 4651 }
+
+netWifiNetmask2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifiap 4652 }
+
+netWifiNetmask3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The Netmask given to any Ethernet DHCP client
+Default is 255.255.255.0.
+"
+    ::= { wifiap 4653 }
+
+netWifiNetmask4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The Netmask given to any Ethernet DHCP client
+Default is 255.255.255.0.
+"
+    ::= { wifiap 4654 }
+
+wifiAPMaxClient1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Indicates the maximum number of concurrent users (clients) supported
+Options:
+• 1– 128 (default is 64.)
+"
+    ::= { wifiap 4655 }
+
+wifiAPMaxClient2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Indicates the maximum number of concurrent users (clients) supported
+Options:
+• 1– 128 (default is 64.)
+"
+    ::= { wifiap 4656 }
+
+wifiAPMaxClient3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Indicates the maximum number of concurrent users (clients) supported
+Options:
+• 1– 128 (default is 64.)
+"
+    ::= { wifiap 4657 }
+
+wifiAPMaxClient4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Indicates the maximum number of concurrent users (clients) supported
+Options:
+• 1– 128 (default is 64.)
+"
+    ::= { wifiap 4658 }
+
+wifiAPSecurityType1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select the authentication type. Options are:
+• Open—No authentication is needed when this option is selected. This option allows any
+user to connect to the AP and is generally not recommended.
+• WPA Personal
+• WPA2 Personal
+• WPA2/WPA3 Enterprise
+"
+    ::= { wifiap 4659 }
+
+wifiAPSecurityType2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select the authentication type. Options are:
+• Open—No authentication is needed when this option is selected. This option allows any
+user to connect to the AP and is generally not recommended.
+• WPA Personal
+• WPA2 Personal
+• WPA2/WPA3 Enterprise
+"
+    ::= { wifiap 4660 }
+
+wifiAPSecurityType3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select the authentication type. Options are:
+• Open—No authentication is needed when this option is selected. This option allows any
+user to connect to the AP and is generally not recommended.
+• WPA Personal
+• WPA2 Personal
+• WPA2/WPA3 Enterprise
+"
+    ::= { wifiap 4661 }
+
+wifiAPSecurityType4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select the authentication type. Options are:
+• Open—No authentication is needed when this option is selected. This option allows any
+user to connect to the AP and is generally not recommended.
+• WPA Personal
+• WPA2 Personal
+• WPA2/WPA3 Enterprise
+"
+    ::= { wifiap 4662 }
+
+wifiAPEncryptionType1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the encryption type for WPA or WPA2 authentication. Options are:
+• AES (default)
+• TKIP
+"
+    ::= { wifiap 4663 }
+
+wifiAPEncryptionType2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the encryption type for WPA or WPA2 authentication. Options are:
+• AES (default)
+• TKIP
+"
+    ::= { wifiap 4664 }
+
+wifiAPEncryptionType3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the encryption type for WPA or WPA2 authentication. Options are:
+• AES (default)
+• TKIP
+"
+    ::= { wifiap 4665 }
+
+wifiAPEncryptionType4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the encryption type for WPA or WPA2 authentication. Options are:
+• AES (default)
+• TKIP
+"
+    ::= { wifiap 4666 }
+
+wifiAPNetworkKey1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the WPA Passphrase AP clients use to connect to the router. Default: None.
+The WPA Passphrase must be 8 to 63 characters long.
+"
+    ::= { wifiap 4667 }
+
+wifiAPNetworkKey2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the WPA Passphrase AP clients use to connect to the router. Default: None.
+The WPA Passphrase must be 8 to 63 characters long.
+"
+    ::= { wifiap 4668 }
+
+wifiAPNetworkKey3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the WPA Passphrase AP clients use to connect to the router. Default: None.
+The WPA Passphrase must be 8 to 63 characters long.
+"
+    ::= { wifiap 4669 }
+
+wifiAPNetworkKey4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Specify the WPA Passphrase AP clients use to connect to the router. Default: None.
+The WPA Passphrase must be 8 to 63 characters long.
+"
+    ::= { wifiap 4670 }
+
+wifiAPAuthServerIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Authentication Server
+"
+    ::= { wifiap 4683 }
+
+wifiAPAuthServerIP2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Authentication Server
+"
+    ::= { wifiap 4684 }
+
+wifiAPAuthServerIP3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Authentication Server
+"
+    ::= { wifiap 4685 }
+
+wifiAPAuthServerIP4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Authentication Server
+"
+    ::= { wifiap 4686 }
+
+wifiAPAuthServerPort1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Authentication Server port number
+Default is 1812
+"
+    ::= { wifiap 4687 }
+
+wifiAPAuthServerPort2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Authentication Server port number
+Default is 1812
+"
+    ::= { wifiap 4688 }
+
+wifiAPAuthServerPort3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Authentication Server port number
+Default is 1812
+"
+    ::= { wifiap 4689 }
+
+wifiAPAuthServerPort4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Authentication Server port number
+Default is 1812
+"
+    ::= { wifiap 4690 }
+
+wifiAPAuthSharedSecret1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4691 }
+
+wifiAPAuthSharedSecret2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4692 }
+
+wifiAPAuthSharedSecret3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4693 }
+
+wifiAPAuthSharedSecret4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4694 }
+
+wifiAPAcctServerIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Accounting Server
+"
+    ::= { wifiap 4695 }
+
+wifiAPAcctServerIP2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Accounting Server
+"
+    ::= { wifiap 4696 }
+
+wifiAPAcctServerIP3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Accounting Server
+"
+    ::= { wifiap 4697 }
+
+wifiAPAcctServerIP4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+IP address for the RADIUS Accounting Server
+"
+    ::= { wifiap 4698 }
+
+wifiAPAcctServerPort1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Accounting Server port number
+Default is 1813
+"
+    ::= { wifiap 4699 }
+
+wifiAPAcctServerPort2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Accounting Server port number
+Default is 1813
+"
+    ::= { wifiap 4700 }
+
+wifiAPAcctServerPort3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Accounting Server port number
+Default is 1813
+"
+    ::= { wifiap 4701 }
+
+wifiAPAcctServerPort4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+RADIUS Accounting Server port number
+Default is 1813
+"
+    ::= { wifiap 4702 }
+
+wifiAPAcctSharedSecret1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4703 }
+
+wifiAPAcctSharedSecret2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4704 }
+
+wifiAPAcctSharedSecret3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4705 }
+
+wifiAPAcctSharedSecret4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The shared secret is an ASCII string, typically up to 64 characters
+"
+    ::= { wifiap 4706 }
+
+wifiAPClientsConnected1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Number of connected clients
+"
+    ::= { wifiap 4707 }
+
+wifiAPClientsConnected2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Number of connected clients
+"
+    ::= { wifiap 4708 }
+
+wifiAPClientsConnected3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Number of connected clients
+"
+    ::= { wifiap 4709 }
+
+wifiAPClientsConnected4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Number of connected clients
+"
+    ::= { wifiap 4710 }
+
+wifiAPTXPktCount1 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4711 }
+
+wifiAPTXPktCount2 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4712 }
+
+wifiAPTXPktCount3 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4713 }
+
+wifiAPTXPktCount4 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4714 }
+
+wifiAPRXPktCount1 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4715 }
+
+wifiAPRXPktCount2 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4716 }
+
+wifiAPRXPktCount3 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4717 }
+
+wifiAPRXPktCount4 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4718 }
+
+wifiAPIsolation2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Enabled by default. If you do not want clients on the network to be able to see each other, select
+Disable.
+"
+    ::= { wifiap 4720 }
+
+wifiAPIsolation3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Enabled by default. If you do not want clients on the network to be able to see each other, select
+Disable.
+"
+    ::= { wifiap 4721 }
+
+wifiAPIsolation4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Enabled by default. If you do not want clients on the network to be able to see each other, select
+Disable.
+"
+    ::= { wifiap 4722 }
+
+wifiAPSSIDEN2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+By default, SSIDs 2, 3, and 4 are disabled. Options are:
+• Disable
+• Enable
+This field does not appear on the SSID 1 screen.
+"
+    ::= { wifiap 4723 }
+
+wifiAPSSIDEN3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+By default, SSIDs 2, 3, and 4 are disabled. Options are:
+• Disable
+• Enable
+This field does not appear on the SSID 1 screen.
+"
+    ::= { wifiap 4724 }
+
+wifiAPSSIDEN4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+By default, SSIDs 2, 3, and 4 are disabled. Options are:
+• Disable
+• Enable
+This field does not appear on the SSID 1 screen.
+"
+    ::= { wifiap 4725 }
+
+wifiAPUserAgeoutTimer2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Length of time (in seconds) that a client is inactive before the access point drops the connection
+to the client. Options are:
+• 60–3600 (default is 900)
+"
+    ::= { wifiap 4726 }
+
+wifiAPUserAgeoutTimer3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Length of time (in seconds) that a client is inactive before the access point drops the connection
+to the client. Options are:
+• 60–3600 (default is 900)
+"
+    ::= { wifiap 4727 }
+
+wifiAPUserAgeoutTimer4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Length of time (in seconds) that a client is inactive before the access point drops the connection
+to the client. Options are:
+• 60–3600 (default is 900)
+"
+    ::= { wifiap 4728 }
+
+wifiAPBridgeEN2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field allows you to create a unified bridge (virtual interface) between the AirLink router’s Wi-
+Fi and Ethernet interfaces.
+Options are:
+• Enable
+• Disable (default)
+"
+    ::= { wifiap 4729 }
+
+wifiAPBridgeEN3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field allows you to create a unified bridge (virtual interface) between the AirLink router’s Wi-
+Fi and Ethernet interfaces.
+Options are:
+• Enable
+• Disable (default)
+"
+    ::= { wifiap 4730 }
+
+wifiAPBridgeEN4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field allows you to create a unified bridge (virtual interface) between the AirLink router’s Wi-
+Fi and Ethernet interfaces.
+Options are:
+• Enable
+• Disable (default)
+"
+    ::= { wifiap 4731 }
+
+wifiAPTXPktCumulatCount2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4732 }
+
+wifiAPTXPktCumulatCount3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4733 }
+
+wifiAPTXPktCumulatCount4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets transmitted since the last startup/reboot.
+"
+    ::= { wifiap 4734 }
+
+wifiAPRXPktCumulatCount2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4735 }
+
+wifiAPRXPktCumulatCount3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4736 }
+
+wifiAPRXPktCumulatCount4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of packets received since the last startup/reboot.
+"
+    ::= { wifiap 4737 }
+
+wifiRestartAP OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wifiap 4738 }
+
+wifiDeviceAPMac2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+MAC address that hosts connect to when the router is configured as an access point.
+"
+    ::= { wifiap 4739 }
+
+wifiDeviceAPMac3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+MAC address that hosts connect to when the router is configured as an access point.
+"
+    ::= { wifiap 4740 }
+
+wifiDeviceAPMac4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+MAC address that hosts connect to when the router is configured as an access point.
+"
+    ::= { wifiap 4741 }
+
+DHCPRelayEthernetServer OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Appears when DHCP Mode is set to Relay. Enter the IP address of the DHCP Relay Server.
+"
+    ::= { wifiap 9401 }
+
+DHCPSvrModeUsb OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—IP addresses and DHCP leases are managed by the AirLink router.
+• Relay—DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 9402 }
+
+DHCPRelayUsbServer OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+USB DHCP relay server IP address.
+"
+    ::= { wifiap 9403 }
+
+DHCPSvrModeWifi OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—IP addresses and DHCP leases are managed by the AirLink router.
+• Relay—DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 9404 }
+
+DHCPRelayWifiServer OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+WiFi DHCP relay server IP address.
+"
+    ::= { wifiap 9405 }
+
+DHCPSvrModeWifi2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—IP addresses and DHCP leases are managed by the AirLink router.
+• Relay—DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 9406 }
+
+DHCPRelayWifi2Server OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+WiFi DHCP relay server IP address.
+"
+    ::= { wifiap 9407 }
+
+DHCPSvrModeWifi3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—IP addresses and DHCP leases are managed by the AirLink router.
+• Relay—DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 9408 }
+
+DHCPRelayWifi3Server OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+WiFi DHCP relay server IP address.
+"
+    ::= { wifiap 9409 }
+
+DHCPSvrModeWifi4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—IP addresses and DHCP leases are managed by the AirLink router.
+• Relay—DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 9410 }
+
+DHCPRelayWifi4Server OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+WiFi DHCP relay server IP address.
+"
+    ::= { wifiap 9411 }
+
+DHCPSvrModeWifiB OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Sets how IP addresses are assigned on the network.
+Options are:
+• Server (default)—IP addresses and DHCP leases are managed by the AirLink router.
+• Relay—DHCP requests are forwarded to, and assigned by, an external DHCP server.
+"
+    ::= { wifiap 9412 }
+
+DHCPRelayWifiBServer OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+WiFi DHCP relay server IP address.
+"
+    ::= { wifiap 9413 }
+
+wifiAPIsolation1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Enabled by default. If you do not want clients on the network to be able to see each other, select
+Disable.
+"
+    ::= { wifiap 10404 }
+
+
+wifiNetworkKey01 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4606 }
+
+wifiNetworkKey02 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4607 }
+
+wifiNetworkKey03 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4608 }
+
+wifiNetworkKey04 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4609 }
+
+wifiNetworkKey05 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4610 }
+
+wifiNetworkKey06 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4611 }
+
+wifiNetworkKey07 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4612 }
+
+wifiNetworkKey08 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4613 }
+
+wifiNetworkKey09 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4614 }
+
+wifiNetworkKey10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 4615 }
+
+wifiClientEapIdentity1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4801 }
+
+wifiClientEapIdentity2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4802 }
+
+wifiClientEapIdentity3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4803 }
+
+wifiClientEapIdentity4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4804 }
+
+wifiClientEapIdentity5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4805 }
+
+wifiClientEapIdentity6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4806 }
+
+wifiClientEapIdentity7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4807 }
+
+wifiClientEapIdentity8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4808 }
+
+wifiClientEapIdentity9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4809 }
+
+wifiClientEapIdentity10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Extensible Authentication Protocol (EAP) Identity. The
+Client EAP Identity is an ASCII string.
+"
+    ::= { wificlient 4810 }
+
+wifiClientPrivateKeyPwd1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4811 }
+
+wifiClientPrivateKeyPwd2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4812 }
+
+wifiClientPrivateKeyPwd3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4813 }
+
+wifiClientPrivateKeyPwd4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4814 }
+
+wifiClientPrivateKeyPwd5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4815 }
+
+wifiClientPrivateKeyPwd6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4816 }
+
+wifiClientPrivateKeyPwd7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 4817 }
+
+wifiClientPrivateKeyPwd8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4818 }
+
+wifiClientPrivateKeyPwd9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4819 }
+
+wifiClientPrivateKeyPwd10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Private Key password. The Client Private Key
+Password is an ASCII string.
+"
+    ::= { wificlient 4820 }
+
+wifiClientCACert1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4821 }
+
+wifiClientCACert2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4822 }
+
+wifiClientCACert3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4823 }
+
+wifiClientCACert4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4824 }
+
+wifiClientCACert5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4825 }
+
+wifiClientCACert6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4826 }
+
+wifiClientCACert7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4827 }
+
+wifiClientCACert8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4828 }
+
+wifiClientCACert9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4829 }
+
+wifiClientCACert10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client CA Certificate
+"
+    ::= { wificlient 4830 }
+
+wifiClientCert1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4831 }
+
+wifiClientCert2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4832 }
+
+wifiClientCert3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4833 }
+
+wifiClientCert4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4834 }
+
+wifiClientCert5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4835 }
+
+wifiClientCert6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4836 }
+
+wifiClientCert7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4837 }
+
+wifiClientCert8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4838 }
+
+wifiClientCert9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4839 }
+
+wifiClientCert10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Certificate
+"
+    ::= { wificlient 4840 }
+
+wifiPrivateKey1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4841 }
+
+wifiPrivateKey2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4842 }
+
+wifiPrivateKey3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4843 }
+
+wifiPrivateKey4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4844 }
+
+wifiPrivateKey5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4845 }
+
+wifiPrivateKey6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4846 }
+
+wifiPrivateKey7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4847 }
+
+wifiPrivateKey8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4848 }
+
+wifiPrivateKey9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4849 }
+
+wifiPrivateKey10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Currently installed Client Private Key
+"
+    ::= { wificlient 4850 }
+
+wifiPeapCertReqd1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4851 }
+
+wifiPeapCertReqd2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4852 }
+
+wifiPeapCertReqd3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4853 }
+
+wifiPeapCertReqd4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4854 }
+
+wifiPeapCertReqd5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4855 }
+
+wifiPeapCertReqd6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4856 }
+
+wifiPeapCertReqd7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4857 }
+
+wifiPeapCertReqd8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4858 }
+
+wifiPeapCertReqd9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4859 }
+
+wifiPeapCertReqd10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Select whether to use PEAP Authentication with or without a
+Client CA Certificate. Options are:
+Not Used
+Required (default)
+"
+    ::= { wificlient 4860 }
+
+wifiBridgeEnabled OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+This field allows you to create a unified bridge (virtual interface) between the AirLink router’s Wi-
+Fi and Ethernet interfaces.
+Options are:
+• Enable—the Ethernet interface and the Wi-Fi interface share the same subnet. The Wi-Fi
+devices get their DHCP IP addresses from the Ethernet pool (when Ethernet DHCP is
+enabled). This allows routing between all LAN devices.
+• Disable (default)—Wi-Fi is a separate LAN subnet from the Ethernet LAN. There is no
+routing between the two interfaces and their connected devices.
+"
+    ::= { wificlient 10401 }
+
+wifipacketSent OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 10405 }
+
+wifipacketRecvd OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 10406 }
+
+currentWanIfaceIpv6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 10444 }
+
+currentWanIfaceIpv4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 10450 }
+
+wifiAvailableAP OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Query the available SSIDs"
+    ::= { wificlient 10452 }
+
+wifiAvailableAPConnect OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Connect to the available Wi-Fi network"
+    ::= { wificlient 10453 }
+
+wifiAvailableAPDisconnect OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 10454 }
+
+wifiRemoteAPConnectState OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Provides additional details about the current Wi-Fi connection. Possible messages are:
+• IP Acquired
+• Disconnected
+• Associating
+• Associated
+• Connecting
+"
+    ::= { wificlient 10455 }
+
+wifiRemoteAPRssi OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Signal strength (in dBm) of the remote AP that the Wi-Fi client is connected to.
+"
+    ::= { wificlient 10456 }
+
+wifiDeviceAPMac OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Access Point MAC Address.
+"
+    ::= { wificlient 10457 }
+
+wifiDeviceClientMac OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+MAC address the router uses to connect to a Wi-Fi access point when it is configured for Client
+mode.
+"
+    ::= { wificlient 10458 }
+
+remoteServerIP OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "OBSOLETE"
+    ::= { wificlient 10459 }
+
+wifiClientMode OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Appears when Mode is set to Client (WAN).
+Allows you to choose the connection mode. Options are:
+• Automatic (default)—The WAN connection automatically switches from the mobile
+broadband network to a Wi-Fi network whenever a configured Wi-Fi Access Point (AP) is
+within range.
+• Manual—When Manual is selected, click the Connect button to connect to an available
+access point.
+"
+    ::= { wificlient 10460 }
+
+wifiAPRescanTimeout OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Wi-Fi AP re-scan timeout. Defaults to 10.
+"
+    ::= { wificlient 10556 }
+
+wifiAPBeaconInterval OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+How frequently the AirLink router sends periodic message (beacons) to advertise its availability
+(in milliseconds)
+Options are:
+• 1–65535 milliseconds (default is 100)
+"
+    ::= { wificlient 10557 }
+
+wifiAPDtimInterval OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+The number of beacons the client device can sleep through before waking up to check for
+messages
+For example, if the DTIM Interval is set to 3, the client wakes up every third beacon. The higher
+the setting in the DTIM Interval field, the longer the client device can sleep, and the more battery
+power the client device can potentially save. However, high DTIM intervals can also reduce
+throughput to the client.
+Options are:
+• 1–255 (default is 1)
+"
+    ::= { wificlient 10558 }
+
+wifiAPUserAgeoutTimer1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Length of time (in seconds) that a client is inactive before the access point drops the connection
+to the client. Options are:
+• 60–3600 (default is 900)
+"
+    ::= { wificlient 10559 }
+
+wifiRemoteAPBssid OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 10561 }
+
+wifiRemoteAPFreq OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 10562 }
+
+wifiLocalAPFreq OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 10563 }
+
+wifiClientsConnected OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 10564 }
+
+wifiRemoteAPEncrypt OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 10565 }
+
+wifiReset OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 10569 }
+
+wifiClientStaticIPMode1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15701 }
+
+wifiClientStaticIPMode2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15702 }
+
+wifiClientStaticIPMode3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15703 }
+
+wifiClientStaticIPMode4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15704 }
+
+wifiClientStaticIPMode5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15705 }
+
+wifiClientStaticIPMode6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15706 }
+
+wifiClientStaticIPMode7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15707 }
+
+wifiClientStaticIPMode8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15708 }
+
+wifiClientStaticIPMode9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15709 }
+
+wifiClientStaticIPMode10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15710 }
+
+wifiClientStaticIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15711 }
+
+wifiClientStaticIP2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15712 }
+
+wifiClientStaticIP3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15713 }
+
+wifiClientStaticIP4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15714 }
+
+wifiClientStaticIP5 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15715 }
+
+wifiClientStaticIP6 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15716 }
+
+wifiClientStaticIP7 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15717 }
+
+wifiClientStaticIP8 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15718 }
+
+wifiClientStaticIP9 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15719 }
+
+wifiClientStaticIP10 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15720 }
+
+wifiClientStaticNetmask1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15721 }
+
+wifiClientStaticNetmask2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15722 }
+
+wifiClientStaticNetmask3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15723 }
+
+wifiClientStaticNetmask4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15724 }
+
+wifiClientStaticNetmask5 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15725 }
+
+wifiClientStaticNetmask6 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15726 }
+
+wifiClientStaticNetmask7 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15727 }
+
+wifiClientStaticNetmask8 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15728 }
+
+wifiClientStaticNetmask9 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15729 }
+
+wifiClientStaticNetmask10 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15730 }
+
+wifiClientStaticGateway1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15731 }
+
+wifiClientStaticGateway2 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15732 }
+
+wifiClientStaticGateway3 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15733 }
+
+wifiClientStaticGateway4 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15734 }
+
+wifiClientStaticGateway5 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15735 }
+
+wifiClientStaticGateway6 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15736 }
+
+wifiClientStaticGateway7 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15737 }
+
+wifiClientStaticGateway8 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15738 }
+
+wifiClientStaticGateway9 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15739 }
+
+wifiClientStaticGateway10 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15740 }
+
+wifiClientStaticDns11 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15741 }
+
+wifiClientStaticDns12 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15742 }
+
+wifiClientStaticDns13 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15743 }
+
+wifiClientStaticDns14 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15744 }
+
+wifiClientStaticDns15 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15745 }
+
+wifiClientStaticDns16 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15746 }
+
+wifiClientStaticDns17 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15747 }
+
+wifiClientStaticDns18 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15748 }
+
+wifiClientStaticDns19 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15749 }
+
+wifiClientStaticDns110 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15750 }
+
+wifiClientStaticDns21 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15751 }
+
+wifiClientStaticDns22 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15752 }
+
+wifiClientStaticDns23 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15753 }
+
+wifiClientStaticDns24 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15754 }
+
+wifiClientStaticDns25 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15755 }
+
+wifiClientStaticDns26 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15756 }
+
+wifiClientStaticDns27 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15757 }
+
+wifiClientStaticDns28 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15758 }
+
+wifiClientStaticDns29 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15759 }
+
+wifiClientStaticDns210 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 15760 }
+
+
+wifiClientSsid1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55600 }
+
+wifiClientSsid2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55601 }
+
+wifiClientSsid3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55602 }
+
+wifiClientSsid4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55603 }
+
+wifiClientSsid5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55604 }
+
+wifiClientSsid6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55605 }
+
+wifiClientSsid7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55606 }
+
+wifiClientSsid8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55607 }
+
+wifiClientSsid9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55608 }
+
+wifiClientSsid10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55609 }
+
+wifiClientMode1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55610 }
+
+wifiClientMode2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55611 }
+
+wifiClientMode3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55612 }
+
+wifiClientMode4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55613 }
+
+wifiClientMode5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55614 }
+
+wifiClientMode6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55615 }
+
+wifiClientMode7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55616 }
+
+wifiClientMode8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55617 }
+
+wifiClientMode9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55618 }
+
+wifiClientMode10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55619 }
+
+wifiClientPassword1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55620 }
+
+wifiClientPassword2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55621 }
+
+wifiClientPassword3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55622 }
+
+wifiClientPassword4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55623 }
+
+wifiClientPassword5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55624 }
+
+wifiClientPassword6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55625 }
+
+wifiClientPassword7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55626 }
+
+wifiClientPassword8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55627 }
+
+wifiClientPassword9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55628 }
+
+wifiClientPassword10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55629 }
+
+wifiClient8021xAuthType1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55630 }
+
+wifiClient8021xAuthType2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55631 }
+
+wifiClient8021xAuthType3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55632 }
+
+wifiClient8021xAuthType4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55633 }
+
+wifiClient8021xAuthType5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55634 }
+
+wifiClient8021xAuthType6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55635 }
+
+wifiClient8021xAuthType7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55636 }
+
+wifiClient8021xAuthType8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55637 }
+
+wifiClient8021xAuthType9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55638 }
+
+wifiClient8021xAuthType10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55639 }
+
+wifiClient8021xAuthClientPass1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55640 }
+
+wifiClient8021xAuthClientPass2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55641 }
+
+wifiClient8021xAuthClientPass3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55642 }
+
+wifiClient8021xAuthClientPass4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55643 }
+
+wifiClient8021xAuthClientPass5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55644 }
+
+wifiClient8021xAuthClientPass6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55645 }
+
+wifiClient8021xAuthClientPass7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55646 }
+
+wifiClient8021xAuthClientPass8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55647 }
+
+wifiClient8021xAuthClientPass9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55648 }
+
+wifiClient8021xAuthClientPass10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55649 }
+
+wifiClientMode24GPref1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55650 }
+
+wifiClientMode24GPref2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55651 }
+
+wifiClientMode24GPref3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55652 }
+
+wifiClientMode24GPref4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55653 }
+
+wifiClientMode24GPref5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55654 }
+
+wifiClientMode24GPref6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55655 }
+
+wifiClientMode24GPref7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55656 }
+
+wifiClientMode24GPref8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55657 }
+
+wifiClientMode24GPref9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55658 }
+
+wifiClientMode24GPref10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55659 }
+
+wifiClientMode24GPrefSpecifics1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55660 }
+
+wifiClientMode24GPrefSpecifics2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55661 }
+
+wifiClientMode24GPrefSpecifics3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55662 }
+
+wifiClientMode24GPrefSpecifics4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55663 }
+
+wifiClientMode24GPrefSpecifics5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55664 }
+
+wifiClientMode24GPrefSpecifics6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55665 }
+
+wifiClientMode24GPrefSpecifics7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55666 }
+
+wifiClientMode24GPrefSpecifics8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55667 }
+
+wifiClientMode24GPrefSpecifics9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55668 }
+
+wifiClientMode24GPrefSpecifics10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55669 }
+
+wifiClientMode5GPref1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55670 }
+
+wifiClientMode5GPref2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55671 }
+
+wifiClientMode5GPref3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55672 }
+
+wifiClientMode5GPref4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55673 }
+
+wifiClientMode5GPref5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55674 }
+
+wifiClientMode5GPref6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55675 }
+
+wifiClientMode5GPref7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55676 }
+
+wifiClientMode5GPref8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55677 }
+
+wifiClientMode5GPref9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55678 }
+
+wifiClientMode5GPref10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55679 }
+
+wifiClientMode5GPrefSpecifics1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55680 }
+
+wifiClientMode5GPrefSpecifics2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55681 }
+
+wifiClientMode5GPrefSpecifics3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55682 }
+
+wifiClientMode5GPrefSpecifics4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55683 }
+
+wifiClientMode5GPrefSpecifics5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55684 }
+
+wifiClientMode5GPrefSpecifics6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55685 }
+
+wifiClientMode5GPrefSpecifics7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55686 }
+
+wifiClientMode5GPrefSpecifics8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55687 }
+
+wifiClientMode5GPrefSpecifics9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55688 }
+
+wifiClientMode5GPrefSpecifics10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55689 }
+
+wifiClientModePrefFreqs1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55690 }
+
+wifiClientModePrefFreqs2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55691 }
+
+wifiClientModePrefFreqs3 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55692 }
+
+wifiClientModePrefFreqs4 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55693 }
+
+wifiClientModePrefFreqs5 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55694 }
+
+wifiClientModePrefFreqs6 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55695 }
+
+wifiClientModePrefFreqs7 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55696 }
+
+wifiClientModePrefFreqs8 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55697 }
+
+wifiClientModePrefFreqs9 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55698 }
+
+wifiClientModePrefFreqs10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55699 }
+
+wifiClientModeMfpRequired1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55700 }
+
+wifiClientModeMfpRequired2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55701 }
+
+wifiClientModeMfpRequired3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55702 }
+
+wifiClientModeMfpRequired4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55703 }
+
+wifiClientModeMfpRequired5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55704 }
+
+wifiClientModeMfpRequired6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55705 }
+
+wifiClientModeMfpRequired7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55706 }
+
+wifiClientModeMfpRequired8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55707 }
+
+wifiClientModeMfpRequired9 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55708 }
+
+wifiClientModeMfpRequired10 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wificlient 55709 }
+
+wifiBNetworkType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55724 }
+
+wifiBChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55726 }
+
+wifiBChannelBandwidth OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55734 }
+
+wifiBBelowPrim OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55735 }
+
+wifiBBWPrimSecTuple OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55736 }
+
+wifiBBgnChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55737 }
+
+wifiBRemoteAPChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55738 }
+
+wifiBLocalAPChannel OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55739 }
+
+wifiBShutdownReq OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55742 }
+
+wifiBAPUP OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55747 }
+
+wifiBLocalAPChannelBandwidth OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55748 }
+
+wifiBLocalAPBelowPrim OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55749 }
+
+wifiBLocalAPNetworkType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55750 }
+
+wifiBAPMfpRequired OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55752 }
+
+wifiBNetworkKey01 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55753 }
+
+wifiBNetworkKeyLast OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55754 }
+
+wifiBAPSSID1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55755 }
+
+wifiBAPSSIDHide1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55756 }
+
+netWifiBHostIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55757 }
+
+netWifiBStartIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55758 }
+
+netWifiBEndIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55759 }
+
+netWifiBNetmask1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55760 }
+
+wifiBAPMaxClient1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55761 }
+
+wifiBAPSecurityType1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55762 }
+
+wifiBAPEncryptionType1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55763 }
+
+wifiBAPNetworkKey1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55764 }
+
+wifiBAPAuthServerIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55768 }
+
+wifiBAPAuthServerPort1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55769 }
+
+wifiBAPAuthSharedSecret1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55770 }
+
+wifiBAPAcctServerIP1 OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55771 }
+
+wifiBAPAcctServerPort1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55772 }
+
+wifiBAPAcctSharedSecret1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55773 }
+
+wifiBAPClientsConnected1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55774 }
+
+wifiBAPTXPktCount1 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55775 }
+
+wifiBAPRXPktCount1 OBJECT-TYPE
+    SYNTAX COUNTER64
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55776 }
+
+wifiBAPBridgeEN1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55778 }
+
+wifiBAPIsolation1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "
+Enabled by default. If you do not want clients on the network to be able to see each other, select
+Disable.
+"
+    ::= { wifib 55779 }
+
+wifiBRestartAP OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55780 }
+
+wifiBTXPowerHighRes OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55781 }
+
+wifiBMode OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55782 }
+
+wifiBAPBeaconInterval OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55790 }
+
+wifiBAPDtimInterval OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55791 }
+
+wifiBAPUserAgeoutTimer1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55793 }
+
+wifiBAPCfgCPEnable OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55794 }
+
+wifiBAPStsCPStatus OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55795 }
+
+wifiBAPCfgCPServerUrl OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55796 }
+
+wifiBAPCfgCPServerSecret OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55797 }
+
+wifiBAPCfgCPMacAuthMode OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55798 }
+
+wifiBAPCfgCPDnsMode OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55799 }
+
+wifiBAPCfgCPDnsIp1 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55800 }
+
+wifiBAPCfgCPDnsIp2 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55801 }
+
+wifiBAPCfgCPRadServip OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55802 }
+
+wifiBAPCfgCPRadNasid OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55803 }
+
+wifiBAPCfgCPRadSecret OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55804 }
+
+wifiBAPBtnCPStart OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55805 }
+
+wifiBAPCfgCPRadAuthPort OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55806 }
+
+wifiBAPCfgCPRadAcctPort OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55807 }
+
+wifiBLocalAPFreq OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55810 }
+
+wifiBClientsConnected OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55811 }
+
+combinedWifiMode OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55822 }
+
+wifiBDeviceAPMac OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55823 }
+
+wifiBCPServerWalledGarden01 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55830 }
+
+wifiBCPServerWalledGarden02 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55831 }
+
+wifiBCPServerWalledGarden03 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55832 }
+
+wifiBCPServerWalledGarden04 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55833 }
+
+wifiBCPServerWalledGarden05 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55834 }
+
+wifiBCPServerWalledGarden06 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55835 }
+
+wifiBCPServerWalledGarden07 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55836 }
+
+wifiBCPServerWalledGarden08 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55837 }
+
+wifiBCPServerWalledGarden09 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55838 }
+
+wifiBCPServerWalledGarden10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55839 }
+
+wifiBCPMacallowed01 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55840 }
+
+wifiBCPMacallowed02 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55841 }
+
+wifiBCPMacallowed03 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55842 }
+
+wifiBCPMacallowed04 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55843 }
+
+wifiBCPMacallowed05 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55844 }
+
+wifiBCPMacallowed06 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55845 }
+
+wifiBCPMacallowed07 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55846 }
+
+wifiBCPMacallowed08 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55847 }
+
+wifiBCPMacallowed09 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55848 }
+
+wifiBCPMacallowed10 OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION ""
+    ::= { wifib 55849 }
+
+-- Admin Tab
+powerIn OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Power Input Voltage"
+    ::= { admintab 266 }
+
+boardTemperature OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION "Board Temperature"
+    ::= { admintab 267 }
+
+-- SNMP - Read Write values
+
+snmpenable OBJECT-TYPE
+    SYNTAX INTEGER {
+           disabled(0),
+           enabled(1)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+Allows you to enable/disable SNMP
+Default: Disable
+"
+    ::= { snmpconfig 10040 }
+
+snmpversion OBJECT-TYPE
+    SYNTAX INTEGER {
+           snmpv2c(2),
+           snmpv3(3)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Allows you to select either SNMP protocol Version 2 (default) or Version 3 communications."
+    ::= { snmpconfig  10041 }
+
+snmpport OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+Controls which port the SNMP Agent listens on:
+• 1–65535 (default is 161)
+"
+    ::= { snmpconfig  10042 }
+
+snmpContact OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "This is a personal identifier of the contact person you want to address queries to.
+This is a customer defined field."
+    ::= { snmpconfig  2730 }
+
+snmpName OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "This is the name of the device you want to refer to.
+This is a customer defined field."
+    ::= { snmpconfig  2731 }
+
+snmpLocation OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Specifies sysLocation .0 for SNMP agent"
+    ::= { snmpconfig  2732 }
+
+rocommunity OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "The community name is a text string that acts as a password. It is used to authenticate
+messages that are sent between the management station and the device.
+Default is public."
+    ::= { snmpconfig  10063 }
+
+rouser OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Read only user name for V3 - Allows these SNMP users to view, but not change the network configuration"
+    ::= { snmpconfig  10045 }
+
+rosecuritylvl OBJECT-TYPE
+    SYNTAX INTEGER {
+           noauthnopriv(0),
+           authnopriv(1),
+           authpriv(2)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Read only security settings for V3 - Security types available: None, Authentication Only, and Authentication and Privacy"
+    ::= { snmpconfig  10046 }
+
+roauthtype OBJECT-TYPE
+    SYNTAX INTEGER {
+           md5(0),
+           sha(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Authentication types available: MD5 or SHA (version SHA-1)
+Note: This field is only available when you select either Authentication and Privacy, or Authentication Only in the Security Level field."
+    ::= { snmpconfig  10047 }
+
+roauthkey OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+This key authenticates SNMP requests for SNMPv3.
+• Minimum length: 8 ASCII characters
+• Maximum length: 255 ASCII characters
+Example: My Key_1234
+"
+    ::= { snmpconfig  10048 }
+
+roprivtype OBJECT-TYPE
+    SYNTAX INTEGER {
+           aes(0),
+           des(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+Privacy types available: AES (version AES-128) or DES
+Note: This field is only available when you select Authentication and Privacy in the Security Level
+field.
+"
+    ::= { snmpconfig  10049 }
+
+roprivkey OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+This key ensures the confidentiality of SNMP messages via encryption
+• Minimum length: 8 ASCII characters
+• Maximum length: 255 ASCII characters
+Example: My Key_56789
+"
+    ::= { snmpconfig  10050 }
+
+
+rwcommunity OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+The community name is a text string that acts as a password. It is used to authenticate
+messages that are sent between the management station and the device.
+Default is private.
+"
+    ::= { snmpconfig  10064 }
+
+rwuser OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Read Write user name for V3"
+    ::= { snmpconfig  10051 }
+
+rwsecuritylvl OBJECT-TYPE
+    SYNTAX INTEGER {
+           noauthnopriv(0),
+           authnopriv(1),
+           authpriv(2)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Read Write V3 user security settings"
+    ::= { snmpconfig  10052 }
+
+rwauthtype OBJECT-TYPE
+    SYNTAX INTEGER {
+           md5(0),
+           sha(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "MD5 or SHA"
+    ::= { snmpconfig  10053 }
+
+rwauthkey OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  10054 }
+
+
+rwprivtype OBJECT-TYPE
+    SYNTAX INTEGER {
+           aes(0),
+           des(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  10055 }
+
+rwprivkey OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  10056 }
+
+
+trapipAddress OBJECT-TYPE
+    SYNTAX IpAddress
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Identifies the IP address or fully qualified domain name (FQDN) of the trap server that the AirLink router sends SNMP traps to"
+    ::= { snmpconfig 1166 }
+
+trapport OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+Identifies the specific port the trap server is on
+• 1–65535 (default is 162)
+"
+    ::= { snmpconfig  10043 }
+
+engineid OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+"
+The Engine ID is a mandatory field that uniquely identifies the SNMPv3 agent in the device to
+the server.
+The Engine ID is 5–32 octets long (1 octet is 2 hex characters). That is:
+• Minimum length: 10 hex characters
+• Maximum length: 64 hex characters
+Create the engi
+"
+    ::= { snmpconfig  10044 }
+
+trapcommunity OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "The community name is a text string that acts as a password. It is used to authenticate messages that are sent between the management station and the device.
+There is no default value."
+    ::= { snmpconfig  10065 }
+
+trapuser OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "Trap Server will process V3 traps with this user string"
+    ::= { snmpconfig  10057 }
+
+trapsecuritylvl OBJECT-TYPE
+    SYNTAX INTEGER {
+           noauthnopriv(0),
+           authnopriv(1),
+           authpriv(2)}
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "V3 Trap Server Security settings"
+    ::= { snmpconfig  10058 }
+
+trapauthtype OBJECT-TYPE
+    SYNTAX INTEGER {
+           md5(0),
+           sha(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION "MD5 or SHA authentication"
+    ::= { snmpconfig  10059 }
+
+trapauthkey OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  10060 }
+
+
+trapprivtype OBJECT-TYPE
+    SYNTAX INTEGER {
+           aes(0),
+           des(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  10061 }
+
+trapprivkey OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  10062 }
+
+
+rebootmodem OBJECT-TYPE
+    SYNTAX INTEGER {
+           nop(0),
+           reboot(1) }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION ""
+    ::= { snmpconfig  65001 }
+
+-- Digital IO
+
+digitalInput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Digital Input 1 MSCIID 851"
+    ::= { currentstate 851 }
+
+digitalInput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Digital Input 2 MSCIID 852"
+    ::= { currentstate 852 }
+
+digitalInput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Digital Input 3 MSCIID 853"
+    ::= { currentstate 853 }
+
+digitalInput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Digital Input 4 MSCIID 854"
+    ::= { currentstate 854 }
+
+digitalInput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Digital Input 5 MSCIID 867"
+    ::= { currentstate 867 }
+
+digitalInput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Digital Input 6 MSCIID 868"
+    ::= { currentstate 868 }
+
+digitalOutput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Output 1 MSCIID 859"
+    ::= { currentstate 859 }
+
+digitalOutput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Output 2 MSCIID 860"
+    ::= { currentstate 860 }
+
+digitalOutput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Output 3 MSCIID 863"
+    ::= { currentstate 863 }
+
+digitalOutput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Output 4 MSCIID 864"
+    ::= { currentstate 864 }
+
+digitalOutput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Output 5 MSCIID 865"
+    ::= { currentstate 865 }
+
+digitalOutput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Output 6 MSCIID 866"
+    ::= { currentstate 866 }
+
+digitalConfig1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Configuration 1 MSCIID 861"
+    ::= { configuration 861 }
+
+digitalConfig2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Configuration 2 MSCIID 862"
+    ::= { configuration 862 }
+
+digitalConfig3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Configuration 3 MSCIID 869"
+    ::= { configuration 869 }
+
+digitalConfig4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Configuration 4 MSCIID 870"
+    ::= { configuration 870 }
+
+digitalConfig5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Configuration 5 MSCIID 871"
+    ::= { configuration 871 }
+
+digitalConfig6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Digital Configuration 6 MSCIID 872"
+    ::= { configuration 872 }
+
+-- Pulse Accumulators
+
+pulseAccumulator1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Pulse Accumulator 1 MSCIID 4002"
+    ::= { currentstate 4002 }
+
+pulseAccumulator2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Pulse Accumulator 2 MSCIID 4003"
+    ::= { currentstate 4003 }
+
+pulseAccumulator3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Pulse Accumulator 3 MSCIID 4004"
+    ::= { currentstate 4004 }
+
+pulseAccumulator4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Pulse Accumulator 4 MSCIID 4005"
+    ::= { currentstate 4005 }
+
+pulseAccumulator5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Pulse Accumulator 5 MSCIID 4006"
+    ::= { currentstate 4006 }
+
+pulseAccumulator6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Pulse Accumulator 6 MSCIID 4007"
+    ::= { currentstate 4007 }
+
+-- Analog Inputs
+
+analogInput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 1 MSCIID 855"
+    ::= { currentstate 855 }
+
+analogInput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 2 MSCIID 856"
+    ::= { currentstate 856 }
+
+analogInput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 3 MSCIID 857"
+    ::= { currentstate 857 }
+
+analogInput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 4 MSCIID 858"
+    ::= { currentstate 858 }
+
+analogInput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 5 MSCIID 873"
+    ::= { currentstate 873 }
+
+analogInput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 6 MSCIID 874"
+    ::= { currentstate 874 }
+
+analogInput7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 7 MSCIID 875"
+    ::= { currentstate 875 }
+
+analogInput8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Analog  Input 8 MSCIID 876"
+    ::= { currentstate 876 }
+
+-- Coefficient Analog
+
+coefficientAnalogInput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 1 MSCIID 4011"
+    ::= { currentstate 4011 }
+
+coefficientAnalogInput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 2 MSCIID 4012"
+    ::= { currentstate 4012 }
+
+coefficientAnalogInput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 3 MSCIID 4013"
+    ::= { currentstate 4013 }
+
+coefficientAnalogInput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 4 MSCIID 4014"
+    ::= { currentstate 4014 }
+
+coefficientAnalogInput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 5 MSCIID 4015"
+    ::= { currentstate 4015 }
+
+coefficientAnalogInput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 6 MSCIID 4016"
+    ::= { currentstate 4016 }
+
+coefficientAnalogInput7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 7 MSCIID 4017"
+    ::= { currentstate 4017 }
+
+coefficientAnalogInput8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Coefficient Analog  Input 8 MSCIID 4018"
+    ::= { currentstate 4018 }
+
+-- Offset Analog
+
+offsetAnalogInput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 1 MSCIID 4021"
+    ::= { currentstate 4021 }
+
+offsetAnalogInput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 2 MSCIID 4022"
+   ::= { currentstate 4022 }
+
+offsetAnalogInput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 3 MSCIID 4023"
+    ::= { currentstate 4023 }
+
+offsetAnalogInput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 4 MSCIID 4024"
+    ::= { currentstate 4024 }
+
+offsetAnalogInput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 5 MSCIID 4025"
+    ::= { currentstate 4025 }
+
+offsetAnalogInput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 6 MSCIID 4026"
+    ::= { currentstate 4026 }
+
+offsetAnalogInput7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 7 MSCIID 4027"
+    ::= { currentstate 4027 }
+
+offsetAnalogInput8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Offset Analog  Input 8 MSCIID 4028"
+    ::= { currentstate 4028 }
+
+-- Units Analog
+
+unitsAnalogInput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 1 MSCIID 4031"
+    ::= { currentstate 4031 }
+
+unitsAnalogInput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 2 MSCIID 4032"
+    ::= { currentstate 4032 }
+
+unitsAnalogInput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 3 MSCIID 4033"
+    ::= { currentstate 4033 }
+
+unitsAnalogInput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 4 MSCIID 4034"
+    ::= { currentstate 4034 }
+
+unitsAnalogInput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 5 MSCIID 4035"
+    ::= { currentstate 4035 }
+
+unitsAnalogInput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 6 MSCIID 4036"
+    ::= { currentstate 4036 }
+
+unitsAnalogInput7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 7 MSCIID 4037"
+    ::= { currentstate 4037 }
+
+unitsAnalogInput8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-write
+    STATUS      current
+    DESCRIPTION "Units Analog  Input 8 MSCIID 4038"
+    ::= { currentstate 4038 }
+
+-- Scaled Analog
+
+scaledAnalogInput1 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 1 MSCIID 4041"
+    ::= { currentstate 4041 }
+
+scaledAnalogInput2 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 2 MSCIID 4042"
+    ::= { currentstate 4042 }
+
+scaledAnalogInput3 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 3 MSCIID 4043"
+    ::= { currentstate 4043 }
+
+scaledAnalogInput4 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 4 MSCIID 4044"
+    ::= { currentstate 4044 }
+
+scaledAnalogInput5 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 5 MSCIID 4045"
+    ::= { currentstate 4045 }
+
+scaledAnalogInput6 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 6 MSCIID 4046"
+    ::= { currentstate 4046 }
+
+scaledAnalogInput7 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 7 MSCIID 4047"
+    ::= { currentstate 4047 }
+
+scaledAnalogInput8 OBJECT-TYPE
+    SYNTAX INTEGER
+    MAX-ACCESS read-only
+    STATUS      current
+    DESCRIPTION "Scaled Analog  Input 8 MSCIID 4048"
+    ::= { currentstate 4048 }
+
+--  Notifications starting at 1000
+
+modemNotifications OBJECT IDENTIFIER ::= { mibversion1  1000 }
+
+
+value OBJECT-TYPE
+    SYNTAX       DisplayString
+    MAX-ACCESS  accessible-for-notify
+    STATUS      current
+    DESCRIPTION "value of MSCIID that triggered this event"
+    ::= { modemNotifications 500 }
+
+gpsFixNotification NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "GPS Fix MSCIID 900"
+::= { modemNotifications 17 }
+
+vehicleSpeed NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Vehicle Speed MSCIID 905"
+::= { modemNotifications 18 }
+
+engineHoursNotification NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Engine Hours MSCIID 906"
+::= { modemNotifications 19 }
+
+headingChange NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Heading Change MSCIID 904"
+::= { modemNotifications 20 }
+
+rssiNotification NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "RSSI MSCIID 261"
+::= { modemNotifications 21 }
+
+networkStateNotification NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Network State MSCIID 259"
+::= { modemNotifications 22 }
+
+networkService NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Network Service 264"
+::= { modemNotifications 23 }
+
+networkErrorRate NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Network Error Rate MSCIID 263"
+::= { modemNotifications 24 }
+
+periodicReports NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Periodic Reports MSCIID 270"
+::= { modemNotifications 25 }
+
+powerInNotification NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Power In  MSCIID 266"
+::= { modemNotifications 26 }
+
+boardTemp NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Board Temperature MSCIID 267"
+::= { modemNotifications 27 }
+
+cdmaTemp NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "CDMA Temperature MSCIID 641"
+::= { modemNotifications 28 }
+
+
+dailyDataUsage NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Daily Data Usage MSCIID 25001"
+::= { modemNotifications 29 }
+
+monthlyDataUsage NOTIFICATION-TYPE
+    OBJECTS     { value }
+    STATUS      current
+    DESCRIPTION
+        "Monthly Data Usage MSCIID 25002"
+::= { modemNotifications 30 }
+
+END

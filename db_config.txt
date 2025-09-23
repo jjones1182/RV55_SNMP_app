@@ -1,0 +1,5 @@
+user=python
+password=Python1!@!
+host=172.10.2.74
+database=ign
+days_to_keep=1

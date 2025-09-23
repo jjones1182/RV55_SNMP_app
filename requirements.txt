@@ -1,0 +1,5 @@
+pysnmp
+mysql-connector-python
+matplotlib
+tkintermapview
+Pillow
